@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>המודל הלינארי (קו ישר) | אורט בית הערבה</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky: #4FC3F7;
+            --turquoise: #26C6DA;
+            --green-light: #66BB6A;
+            --green-dark: #2E7D32;
+            --orange: #FF9800;
+            --orange-dark: #E65100;
+            --blue-deep: #1565C0;
+            --blue-title: #1976D2;
+            --bg-light: #F5F9FF;
+            --bg-card: #FFFFFF;
+            --text-dark: #263238;
+            --text-gray: #546E7A;
+            --red: #EF5350;
+            --gold: #FFD600;
+            --purple: #7C4DFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ===== NAV TABS ===== */
+        .main-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--blue-deep), var(--turquoise));
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .nav-tab {
+            padding: 14px 28px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .nav-tab.active {
+            color: #fff;
+            border-bottom-color: var(--gold);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .nav-tab .tab-icon { font-size: 1.3rem; }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            display: none;
+            position: fixed;
+            top: 52px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .section.active { display: block; }
+
+        /* ===== PRESENTATION ===== */
+        .slide-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            opacity: 0;
+            transform: translateX(60px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-60px);
+        }
+
+        /* Slide 1 - Title */
+        .slide-title {
+            background: linear-gradient(135deg, #E3F2FD 0%, #E0F7FA 50%, #E8F5E9 100%);
+        }
+
+        .slide-title h1 {
+            font-family: 'Rubik', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            color: var(--blue-title);
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .slide-title .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            color: var(--text-gray);
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .slide-title .school-badge {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, var(--turquoise), var(--green-light));
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(38,198,218,0.3);
+        }
+
+        /* General slide styles */
+        .slide-heading {
+            font-family: 'Rubik', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            color: var(--blue-deep);
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .slide-heading::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to left, var(--sky), var(--turquoise));
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Formula slide */
+        .formula-box {
+            background: var(--bg-card);
+            border: 2px dashed var(--sky);
+            border-radius: 20px;
+            padding: 30px 50px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+
+        .formula {
+            font-family: 'Rubik', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        .formula .var-y { color: var(--text-dark); }
+        .formula .var-b { color: var(--orange); }
+        .formula .var-m { color: var(--green-dark); }
+        .formula .var-x { color: var(--text-dark); }
+
+        .cards-row {
+            display: flex;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px 30px;
+            max-width: 380px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+            border-right: 5px solid var(--turquoise);
+            text-align: right;
+        }
+
+        .info-card.orange-border { border-right-color: var(--orange); }
+        .info-card.green-border { border-right-color: var(--green-dark); }
+
+        .info-card h3 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .info-card h3.green { color: var(--green-dark); }
+        .info-card h3.orange { color: var(--orange-dark); }
+
+        .info-card p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text-gray);
+        }
+
+        .highlight-yellow {
+            background: #FFF9C4;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        /* Example slide */
+        .example-layout {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .example-image {
+            font-size: 8rem;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.1));
+        }
+
+        .example-details {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .example-story {
+            font-size: 1.15rem;
+            color: var(--text-gray);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .cost-item {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 18px 24px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+        }
+
+        .cost-item.base { border-right: 4px solid var(--orange); }
+        .cost-item.rate { border-right: 4px solid var(--green-dark); }
+
+        .cost-item strong { color: var(--orange-dark); }
+        .cost-item.rate strong { color: var(--green-dark); }
+
+        /* Equation build slide */
+        .equation-boxes {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .eq-box {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px 50px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            min-width: 180px;
+        }
+
+        .eq-box.green-box { border-top: 5px solid var(--green-dark); }
+        .eq-box.orange-box { border-top: 5px solid var(--orange); }
+
+        .eq-box .number {
+            font-family: 'Rubik', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+        }
+
+        .eq-box .number.green { color: var(--green-dark); }
+        .eq-box .number.orange { color: var(--orange); }
+
+        .eq-box .label {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            margin-top: 8px;
+        }
+
+        .big-equation {
+            font-family: 'Rubik', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            text-align: center;
+            margin-top: 20px;
+            letter-spacing: 3px;
+        }
+
+        /* Graph direction slide */
+        .three-cards {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .graph-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 25px;
+            width: 280px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        .graph-card .graph-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .graph-card.positive { border-top: 5px solid var(--green-light); }
+        .graph-card.negative { border-top: 5px solid var(--red); }
+        .graph-card.zero { border-top: 5px solid var(--sky); }
+
+        .graph-card h3 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .graph-card.positive h3 { color: var(--green-dark); }
+        .graph-card.negative h3 { color: var(--red); }
+        .graph-card.zero h3 { color: var(--blue-deep); }
+
+        .graph-card p {
+            font-size: 0.95rem;
+            color: var(--text-gray);
+            line-height: 1.6;
+        }
+
+        /* Table slide */
+        .compare-table {
+            width: 100%;
+            max-width: 900px;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            margin-top: 15px;
+        }
+
+        .compare-table thead th {
+            background: linear-gradient(135deg, var(--blue-deep), var(--sky));
+            color: #fff;
+            padding: 16px 20px;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .compare-table tbody td {
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 1.05rem;
+            border-bottom: 1px solid #E3F2FD;
+            background: #fff;
+        }
+
+        .compare-table tbody tr:hover td { background: #E3F2FD; }
+
+        .price-green { color: var(--green-dark); font-weight: 800; font-size: 1.2rem; }
+        .price-red { color: var(--red); font-weight: 800; font-size: 1.2rem; }
+        .price-orange { color: var(--orange-dark); font-weight: 800; font-size: 1.2rem; }
+
+        .table-note {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--green-dark);
+            text-align: center;
+        }
+
+        /* Rules slide */
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .rule-item {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px 28px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .rule-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Practice slide */
+        .practice-center {
+            text-align: center;
+        }
+
+        .practice-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+
+        .practice-text {
+            font-size: 1.4rem;
+            color: var(--text-gray);
+            max-width: 600px;
+        }
+
+        /* Slide navigation */
+        .slide-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+
+        .slide-nav button {
+            background: linear-gradient(135deg, var(--blue-deep), var(--turquoise));
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Heebo', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slide-nav button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(21,101,192,0.3); }
+        .slide-nav button:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        .slide-counter {
+            font-size: 1rem;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 52px;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(to left, var(--turquoise), var(--green-light));
+            transition: width 0.4s;
+            z-index: 101;
+        }
+
+        /* ===== QUIZ SECTION ===== */
+        .quiz-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quiz-header h2 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 2rem;
+            color: var(--blue-deep);
+            margin-bottom: 10px;
+        }
+
+        .quiz-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(255,214,0,0.3);
+        }
+
+        .quiz-question {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+            transition: all 0.3s;
+        }
+
+        .quiz-question.answered-correct {
+            border: 3px solid var(--green-light);
+            background: #E8F5E9;
+        }
+
+        .quiz-question.answered-wrong {
+            border: 3px solid var(--red);
+            background: #FFEBEE;
+        }
+
+        .q-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--blue-deep), var(--turquoise));
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 36px;
+            font-weight: 700;
+            margin-left: 12px;
+        }
+
+        .q-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: inline;
+        }
+
+        .q-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .q-option {
+            background: var(--bg-light);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 14px 22px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: 'Heebo', sans-serif;
+            text-align: right;
+        }
+
+        .q-option:hover:not(.disabled) {
+            border-color: var(--sky);
+            background: #E3F2FD;
+            transform: translateX(-4px);
+        }
+
+        .q-option.correct {
+            background: #C8E6C9;
+            border-color: var(--green-light);
+            font-weight: 700;
+        }
+
+        .q-option.wrong {
+            background: #FFCDD2;
+            border-color: var(--red);
+        }
+
+        .q-option.disabled { cursor: not-allowed; opacity: 0.7; }
+
+        .q-feedback {
+            margin-top: 14px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            display: none;
+        }
+
+        .q-feedback.show { display: block; }
+        .q-feedback.correct { background: #C8E6C9; color: var(--green-dark); }
+        .q-feedback.wrong { background: #FFCDD2; color: #C62828; }
+
+        .quiz-result {
+            display: none;
+            text-align: center;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .quiz-result.show { display: block; }
+
+        .result-icon { font-size: 5rem; margin-bottom: 15px; }
+        .result-title { font-family: 'Rubik', sans-serif; font-size: 2rem; font-weight: 700; margin-bottom: 10px; }
+        .result-score { font-size: 1.3rem; color: var(--text-gray); margin-bottom: 20px; }
+
+        .retry-btn {
+            background: linear-gradient(135deg, var(--blue-deep), var(--turquoise));
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Heebo', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .retry-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(21,101,192,0.3); }
+
+        /* ===== GROUP ACTIVITY ===== */
+        .activity-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .activity-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .activity-header h2 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 2rem;
+            color: var(--blue-deep);
+            margin-bottom: 8px;
+        }
+
+        .activity-header p {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+        }
+
+        .activity-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+        }
+
+        .activity-card h3 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--blue-deep);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activity-card .step {
+            background: var(--bg-light);
+            border-radius: 14px;
+            padding: 16px 22px;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            border-right: 4px solid var(--turquoise);
+        }
+
+        .activity-card .step strong { color: var(--blue-deep); }
+
+        .activity-scenario {
+            background: linear-gradient(135deg, #E3F2FD, #E0F7FA);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .activity-scenario .scenario-icon { font-size: 2rem; display: block; margin-bottom: 10px; }
+
+        .workspace-area {
+            background: #FFFDE7;
+            border: 2px dashed var(--gold);
+            border-radius: 16px;
+            padding: 20px;
+            min-height: 120px;
+            margin-top: 15px;
+        }
+
+        .workspace-area textarea {
+            width: 100%;
+            min-height: 100px;
+            border: none;
+            background: transparent;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1.1rem;
+            resize: vertical;
+            outline: none;
+            direction: rtl;
+        }
+
+        /* ===== SUMMARY ===== */
+        .summary-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .summary-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .summary-header h2 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 2rem;
+            color: var(--blue-deep);
+            margin-bottom: 8px;
+        }
+
+        .key-points {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-width: 700px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .key-point {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 22px 28px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .key-point .kp-icon {
+            background: linear-gradient(135deg, var(--turquoise), var(--green-light));
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .key-point .kp-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .key-point .kp-text strong {
+            color: var(--blue-deep);
+        }
+
+        .summary-task {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+            border-top: 5px solid var(--purple);
+        }
+
+        .summary-task h3 {
+            font-family: 'Rubik', sans-serif;
+            font-size: 1.4rem;
+            color: var(--purple);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-task p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .summary-task textarea {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid #E0E0E0;
+            border-radius: 14px;
+            padding: 16px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1.1rem;
+            resize: vertical;
+            outline: none;
+            direction: rtl;
+            transition: border-color 0.3s;
+        }
+
+        .summary-task textarea:focus { border-color: var(--purple); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-tab { padding: 12px 14px; font-size: 0.85rem; }
+            .nav-tab .tab-text { display: none; }
+            .nav-tab .tab-icon { font-size: 1.5rem; }
+            .slide { padding: 25px 20px; }
+            .cards-row { gap: 15px; }
+            .info-card { padding: 18px 20px; max-width: 100%; }
+            .example-layout { gap: 20px; }
+            .example-image { font-size: 5rem; }
+            .three-cards { gap: 12px; }
+            .graph-card { width: 100%; max-width: 300px; }
+            .equation-boxes { gap: 20px; }
+            .eq-box { padding: 20px 30px; }
+            .eq-box .number { font-size: 3rem; }
+            .slide-nav { padding: 10px 15px; }
+            .slide-nav button { padding: 10px 20px; font-size: 0.95rem; }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-up { animation: fadeUp 0.6s ease forwards; }
+        .fade-up-d1 { animation: fadeUp 0.6s ease 0.1s forwards; opacity: 0; }
+        .fade-up-d2 { animation: fadeUp 0.6s ease 0.2s forwards; opacity: 0; }
+        .fade-up-d3 { animation: fadeUp 0.6s ease 0.3s forwards; opacity: 0; }
+        .fade-up-d4 { animation: fadeUp 0.6s ease 0.4s forwards; opacity: 0; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse { animation: pulse 2s ease infinite; }
+
+        /* SVG Graph */
+        .svg-graph {
+            margin: 10px auto;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="main-nav">
+    <div class="nav-tab active" onclick="switchSection('presentation')">
+        <span class="tab-icon">📊</span>
+        <span class="tab-text">מצגת</span>
+    </div>
+    <div class="nav-tab" onclick="switchSection('quiz')">
+        <span class="tab-icon">🧠</span>
+        <span class="tab-text">חידון</span>
+    </div>
+    <div class="nav-tab" onclick="switchSection('activity')">
+        <span class="tab-icon">👥</span>
+        <span class="tab-text">פעילות קבוצתית</span>
+    </div>
+    <div class="nav-tab" onclick="switchSection('summary')">
+        <span class="tab-icon">📝</span>
+        <span class="tab-text">סיכום</span>
+    </div>
+</nav>
+
+<!-- ===== PRESENTATION ===== -->
+<section id="presentation" class="section active">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="slide-container">
+
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active" data-slide="0">
+            <div class="school-badge">אורט בית הערבה</div>
+            <h1 class="fade-up">המודל הלינארי<br>(קו ישר)</h1>
+            <p class="subtitle fade-up-d1">לומדים לחבר משוואה מתוך סיפור - צעד אחר צעד</p>
+        </div>
+
+        <!-- Slide 2: Why is this important? -->
+        <div class="slide" data-slide="1" style="background: var(--bg-light);">
+            <h2 class="slide-heading">למה זה חשוב?</h2>
+            <div class="cards-row">
+                <div class="info-card" style="border-right-color: var(--sky);">
+                    <h3 style="color: var(--blue-deep);">📱 הזמנת מונית</h3>
+                    <p>כמה יעלה לנו? יש מחיר בסיסי + תוספת לכל נוסע.</p>
+                </div>
+                <div class="info-card" style="border-right-color: var(--green-light);">
+                    <h3 style="color: var(--green-dark);">💰 חיסכון בקופה</h3>
+                    <p>כל שבוע שמים כסף. כמה יהיה בעוד חודש?</p>
+                </div>
+                <div class="info-card" style="border-right-color: var(--orange);">
+                    <h3 style="color: var(--orange-dark);">🛒 קניות</h3>
+                    <p>מחיר משלוח + מחיר לכל פריט. כמה נשלם?</p>
+                </div>
+            </div>
+            <p style="margin-top: 25px; font-size: 1.2rem; font-weight: 600; color: var(--blue-deep);">
+                כל הדוגמאות האלה הן <span style="color: var(--turquoise);">מודל לינארי</span>!
+            </p>
+        </div>
+
+        <!-- Slide 3: The Formula -->
+        <div class="slide" data-slide="2" style="background: var(--bg-light);">
+            <h2 class="slide-heading">הנוסחה הסודית שלנו</h2>
+            <div class="formula-box">
+                <div class="formula">
+                    <span class="var-y">y</span> = <span class="var-b">b</span> + <span class="var-m">m</span><span class="var-x">x</span>
+                </div>
+            </div>
+            <div class="cards-row">
+                <div class="info-card green-border">
+                    <h3 class="green">m - קצב השינוי (מדרגות)</h3>
+                    <p>הסכום ש<span class="highlight-yellow">חוזר על עצמו</span>. בכל פעם שנוסף אדם, דקה, או פריט - הסכום הזה יקפוץ שוב.</p>
+                    <p style="margin-top:8px; color: var(--green-dark); font-weight:600;">למשל: מחיר לכל נוסע</p>
+                </div>
+                <div class="info-card orange-border">
+                    <h3 class="orange">b - הבסיס הקבוע</h3>
+                    <p>הסכום ה<span class="highlight-yellow">חד-פעמי</span>. משלמים אותו רק פעם אחת בנקודת ההתחלה.</p>
+                    <p style="margin-top:8px; color: var(--orange-dark); font-weight:600;">למשל: דמי הרשמה, תשלום בסיסי למונית</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Example - Taxi -->
+        <div class="slide" data-slide="3" style="background: var(--bg-light);">
+            <h2 class="slide-heading">דוגמה 1: משפחת כהן נוסעת לשדה התעופה</h2>
+            <div class="example-layout">
+                <div class="example-image">🚕</div>
+                <div class="example-details">
+                    <p class="example-story">משפחת כהן מזמינה הסעה לשדה התעופה. "המונית הזריזה" דורשת:</p>
+                    <div class="cost-item base">
+                        <span>🏷️</span>
+                        <span><strong>תשלום בסיסי של 200 ש"ח:</strong> זה קורה על עצם ההזמנה, גם אם אף אחד עדיין לא עלה.</span>
+                    </div>
+                    <div class="cost-item rate">
+                        <span>📈</span>
+                        <span><strong>ועוד 100 ש"ח לכל נוסע:</strong> זה קורה שוב ושוב עבור כל אדם שיכנס למונית.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Building the equation -->
+        <div class="slide" data-slide="4" style="background: var(--bg-light);">
+            <h2 class="slide-heading">מרכיבים את המשוואה</h2>
+            <div class="equation-boxes">
+                <div class="eq-box green-box">
+                    <div class="number green">100</div>
+                    <div class="label">המדרגה שלנו (m)</div>
+                </div>
+                <div class="eq-box orange-box">
+                    <div class="number orange">200</div>
+                    <div class="label">הבסיס שלנו (b)</div>
+                </div>
+            </div>
+            <div class="big-equation">
+                <span class="var-y">y</span> = <span style="color:var(--orange)">200</span> + <span style="color:var(--green-dark)">100</span><span class="var-x">x</span>
+            </div>
+            <p style="margin-top: 20px; font-size: 1.1rem; color: var(--text-gray); text-align:center;">
+                x = מספר הנוסעים &nbsp;|&nbsp; y = המחיר הכולל
+            </p>
+        </div>
+
+        <!-- Slide 6: Graph Direction -->
+        <div class="slide" data-slide="5" style="background: var(--bg-light);">
+            <h2 class="slide-heading">הכיוון של הגרף: למה כדאי לשים לב?</h2>
+            <div class="three-cards">
+                <div class="graph-card positive">
+                    <div class="graph-icon">🐷</div>
+                    <h3>הגרף עולה (m חיובי)</h3>
+                    <p>כאשר מוסיפים כסף לקופה, מקבלים שכר, או המחיר עולה. ה-m יהיה חיובי.</p>
+                    <svg class="svg-graph" width="120" height="70" viewBox="0 0 120 70">
+                        <line x1="10" y1="60" x2="110" y2="10" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="10" y1="60" x2="110" y2="60" stroke="#ccc" stroke-width="1"/>
+                        <line x1="10" y1="10" x2="10" y2="60" stroke="#ccc" stroke-width="1"/>
+                    </svg>
+                </div>
+                <div class="graph-card negative">
+                    <div class="graph-icon">🤿</div>
+                    <h3>הגרף יורד (m שלילי)</h3>
+                    <p>כאשר צוללים לעומק, מבזבזים כסף מקופה, או יתרת החשבון יורדת. ה-m יהיה שלילי.</p>
+                    <svg class="svg-graph" width="120" height="70" viewBox="0 0 120 70">
+                        <line x1="10" y1="10" x2="110" y2="60" stroke="#EF5350" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="10" y1="60" x2="110" y2="60" stroke="#ccc" stroke-width="1"/>
+                        <line x1="10" y1="10" x2="10" y2="60" stroke="#ccc" stroke-width="1"/>
+                    </svg>
+                </div>
+                <div class="graph-card zero">
+                    <div class="graph-icon">🛣️</div>
+                    <h3>הגרף קבוע (m שווה 0)</h3>
+                    <p>כאשר יש מחיר "פיקס" בלי תוספות. למשל: תשלום כללי של 600 ש"ח בלי קשר לנוסעים.</p>
+                    <svg class="svg-graph" width="120" height="70" viewBox="0 0 120 70">
+                        <line x1="10" y1="35" x2="110" y2="35" stroke="#1565C0" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="10" y1="60" x2="110" y2="60" stroke="#ccc" stroke-width="1"/>
+                        <line x1="10" y1="10" x2="10" y2="60" stroke="#ccc" stroke-width="1"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Comparison table -->
+        <div class="slide" data-slide="6" style="background: var(--bg-light);">
+            <h2 class="slide-heading">משווים בין חברות הסעה (ל-5 נוסעים)</h2>
+            <p style="font-size: 1.1rem; color: var(--text-gray); margin-bottom: 15px;">בואו נבדוק מי הכי משתלמת למשפחת כהן (5 נפשות):</p>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>ההצעה</th>
+                        <th>המשוואה</th>
+                        <th>חישוב עבור 5 נוסעים</th>
+                        <th>סה"כ מחיר</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>הצעה א'</strong></td>
+                        <td>y = 200 + 100x</td>
+                        <td>200 + 100 * 5</td>
+                        <td class="price-red">700 ש"ח</td>
+                    </tr>
+                    <tr>
+                        <td><strong>הצעה ב'</strong></td>
+                        <td>y = 300 + 50x</td>
+                        <td>300 + 50 * 5</td>
+                        <td class="price-green">550 ש"ח</td>
+                    </tr>
+                    <tr>
+                        <td><strong>הצעה ג' (מחיר קבוע)</strong></td>
+                        <td>y = 600</td>
+                        <td>600 (ה-m הוא 0)</td>
+                        <td class="price-orange">600 ש"ח</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="table-note">🏆 הצעה ב' היא הזולה ביותר עבור משפחה של 5!</p>
+        </div>
+
+        <!-- Slide 8: How to read a word problem -->
+        <div class="slide" data-slide="7" style="background: var(--bg-light);">
+            <h2 class="slide-heading">חוקי ברזל: איך קוראים שאלה מילולית?</h2>
+            <div class="rules-list">
+                <div class="rule-item">
+                    <span class="rule-icon">🔍</span>
+                    <span><strong>דמיינו את הסיפור:</strong> לפני שקופצים למספרים, תבינו מה קורה. האם הכסף נכנס לקופה או יוצא ממנה? האם המחיר עולה או יורד?</span>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">1️⃣</span>
+                    <span><strong>חפשו את המספר החד-פעמי:</strong> המילים "תשלום בסיסי", "דמי הרשמה", "היו בקופה בתחילת השבוע". זה יהיה ה-<span style="background:#FFE082;padding:2px 6px;border-radius:4px;font-weight:700;">b</span> שלכם.</span>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">🔄</span>
+                    <span><strong>חפשו את המספר שחוזר על עצמו:</strong> המילים "לכל נוסע", "בכל יום", "עבור כל שולחן". זה יהיה ה-<span style="background:#C8E6C9;padding:2px 6px;border-radius:4px;font-weight:700;">m</span> שלכם.</span>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">✏️</span>
+                    <span><strong>עכשיו כתבו את המשוואה:</strong> הציבו את ה-b ואת ה-m בנוסחה הכללית: y = b + mx</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Ready to practice -->
+        <div class="slide" data-slide="8" style="background: linear-gradient(135deg, #E3F2FD 0%, #E0F7FA 50%, #E8F5E9 100%);">
+            <div class="practice-center">
+                <div class="practice-icon pulse">😊</div>
+                <h2 class="slide-heading">מוכנים לתרגול!</h2>
+                <p class="practice-text">ברגע שמבינים את הסיפור, הגרף והמשוואה פשוט נכתבים מעצמם.</p>
+                <p style="margin-top:25px; font-size:1.1rem; color:var(--blue-deep); font-weight:600;">
+                    עברו לחידון ← כדי לבדוק את עצמכם!
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Slide Navigation -->
+    <div class="slide-nav">
+        <button id="nextBtn" onclick="changeSlide(1)">הבא ←</button>
+        <span class="slide-counter" id="slideCounter">1 / 9</span>
+        <button id="prevBtn" onclick="changeSlide(-1)" disabled>→ הקודם</button>
+    </div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section id="quiz" class="section">
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h2>🧠 חידון – המודל הלינארי</h2>
+            <div class="quiz-score">⭐ ניקוד: <span id="quizScore">0</span> / 6</div>
+        </div>
+
+        <!-- Q1 -->
+        <div class="quiz-question" id="q1">
+            <span class="q-number">1</span>
+            <span class="q-text">בנוסחה y = b + mx, מה מייצג <strong>b</strong>?</span>
+            <div class="q-options">
+                <button class="q-option" onclick="checkAnswer(1, this, false)">מספר הנוסעים</button>
+                <button class="q-option" onclick="checkAnswer(1, this, true)">הבסיס הקבוע – תשלום חד-פעמי</button>
+                <button class="q-option" onclick="checkAnswer(1, this, false)">קצב השינוי</button>
+                <button class="q-option" onclick="checkAnswer(1, this, false)">התוצאה הסופית</button>
+            </div>
+            <div class="q-feedback" id="fb1"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question" id="q2">
+            <span class="q-number">2</span>
+            <span class="q-text">מונית גובה 150 ש"ח בסיס + 80 ש"ח לכל נוסע. מה המשוואה?</span>
+            <div class="q-options">
+                <button class="q-option" onclick="checkAnswer(2, this, false)">y = 80 + 150x</button>
+                <button class="q-option" onclick="checkAnswer(2, this, true)">y = 150 + 80x</button>
+                <button class="q-option" onclick="checkAnswer(2, this, false)">y = 150 · 80x</button>
+                <button class="q-option" onclick="checkAnswer(2, this, false)">y = 230x</button>
+            </div>
+            <div class="q-feedback" id="fb2"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question" id="q3">
+            <span class="q-number">3</span>
+            <span class="q-text">במשוואה y = 200 + 100x, כמה ישלמו 3 נוסעים?</span>
+            <div class="q-options">
+                <button class="q-option" onclick="checkAnswer(3, this, false)">300 ש"ח</button>
+                <button class="q-option" onclick="checkAnswer(3, this, false)">400 ש"ח</button>
+                <button class="q-option" onclick="checkAnswer(3, this, true)">500 ש"ח</button>
+                <button class="q-option" onclick="checkAnswer(3, this, false)">600 ש"ח</button>
+            </div>
+            <div class="q-feedback" id="fb3"></div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-question" id="q4">
+            <span class="q-number">4</span>
+            <span class="q-text">אם m שלילי, מה קורה לגרף?</span>
+            <div class="q-options">
+                <button class="q-option" onclick="checkAnswer(4, this, false)">הגרף עולה</button>
+                <button class="q-option" onclick="checkAnswer(4, this, true)">הגרף יורד</button>
+                <button class="q-option" onclick="checkAnswer(4, this, false)">הגרף ישר (קבוע)</button>
+                <button class="q-option" onclick="checkAnswer(4, this, false)">הגרף מתעקל</button>
+            </div>
+            <div class="q-feedback" id="fb4"></div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-question" id="q5">
+            <span class="q-number">5</span>
+            <span class="q-text">בקופת חיסכון היו 500 ש"ח, וכל שבוע מוסיפים 75 ש"ח. מה ה-b ומה ה-m?</span>
+            <div class="q-options">
+                <button class="q-option" onclick="checkAnswer(5, this, true)">b = 500, m = 75</button>
+                <button class="q-option" onclick="checkAnswer(5, this, false)">b = 75, m = 500</button>
+                <button class="q-option" onclick="checkAnswer(5, this, false)">b = 575, m = 0</button>
+                <button class="q-option" onclick="checkAnswer(5, this, false)">b = 0, m = 575</button>
+            </div>
+            <div class="q-feedback" id="fb5"></div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="quiz-question" id="q6">
+            <span class="q-number">6</span>
+            <span class="q-text">מנוי חדר כושר: דמי רישום 200 ש"ח + 120 ש"ח לכל חודש. כמה נשלם אחרי 4 חודשים?</span>
+            <div class="q-options">
+                <button class="q-option" onclick="checkAnswer(6, this, false)">480 ש"ח</button>
+                <button class="q-option" onclick="checkAnswer(6, this, false)">520 ש"ח</button>
+                <button class="q-option" onclick="checkAnswer(6, this, true)">680 ש"ח</button>
+                <button class="q-option" onclick="checkAnswer(6, this, false)">720 ש"ח</button>
+            </div>
+            <div class="q-feedback" id="fb6"></div>
+        </div>
+
+        <!-- Result -->
+        <div class="quiz-result" id="quizResult">
+            <div class="result-icon" id="resultIcon">🏆</div>
+            <div class="result-title" id="resultTitle">כל הכבוד!</div>
+            <div class="result-score" id="resultScore"></div>
+            <button class="retry-btn" onclick="resetQuiz()">נסו שוב 🔄</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== GROUP ACTIVITY ===== -->
+<section id="activity" class="section">
+    <div class="activity-container">
+        <div class="activity-header">
+            <h2>👥 פעילות קבוצתית – בזוגות</h2>
+            <p>עבדו בזוגות ומלאו את הפעילות הבאה</p>
+        </div>
+
+        <!-- Activity 1 -->
+        <div class="activity-card">
+            <h3>🎯 משימה 1: מצאו את ה-b ואת ה-m</h3>
+            <div class="activity-scenario">
+                <span class="scenario-icon">🍕</span>
+                <strong>סיפור:</strong> פיצריה "הפרוסה השמחה" גובה 30 ש"ח על משלוח + 25 ש"ח על כל פיצה שמזמינים.
+            </div>
+            <div class="step"><strong>שלב 1:</strong> מה הבסיס הקבוע (b)? מה קורה פעם אחת?</div>
+            <div class="step"><strong>שלב 2:</strong> מה קצב השינוי (m)? מה חוזר על עצמו?</div>
+            <div class="step"><strong>שלב 3:</strong> כתבו את המשוואה: y = ___ + ___x</div>
+            <div class="step"><strong>שלב 4:</strong> כמה ישלמו על הזמנה של 4 פיצות?</div>
+            <div class="workspace-area">
+                <textarea placeholder="כתבו כאן את התשובות שלכם..."></textarea>
+            </div>
+        </div>
+
+        <!-- Activity 2 -->
+        <div class="activity-card">
+            <h3>🎯 משימה 2: המציאו סיפור משלכם</h3>
+            <div class="activity-scenario">
+                <span class="scenario-icon">✨</span>
+                <strong>האתגר:</strong> המציאו מצב מהחיים שבו יש תשלום קבוע (b) ותשלום שחוזר (m). כתבו את הסיפור ואת המשוואה.
+            </div>
+            <div class="step"><strong>רעיונות:</strong> חוגים, מנוי לספורט, הזמנת אוכל, נסיעה באוטובוס, חנות אונליין...</div>
+            <div class="workspace-area">
+                <textarea placeholder="כתבו כאן את הסיפור והמשוואה שלכם..."></textarea>
+            </div>
+        </div>
+
+        <!-- Activity 3 -->
+        <div class="activity-card">
+            <h3>🎯 משימה 3: השוואה בין שתי חברות</h3>
+            <div class="activity-scenario">
+                <span class="scenario-icon">⚖️</span>
+                <strong>סיפור:</strong> שתי חברות אינטרנט:
+                <br>חברה א': 100 ש"ח חיבור + 50 ש"ח לחודש
+                <br>חברה ב': 0 ש"ח חיבור + 80 ש"ח לחודש
+            </div>
+            <div class="step"><strong>שלב 1:</strong> כתבו את המשוואה של כל חברה.</div>
+            <div class="step"><strong>שלב 2:</strong> חשבו כמה נשלם בכל חברה אחרי 6 חודשים.</div>
+            <div class="step"><strong>שלב 3:</strong> איזו חברה משתלמת יותר ל-6 חודשים? ולשנה?</div>
+            <div class="workspace-area">
+                <textarea placeholder="כתבו כאן את החישובים שלכם..."></textarea>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SUMMARY ===== -->
+<section id="summary" class="section">
+    <div class="summary-container">
+        <div class="summary-header">
+            <h2>📝 סיכום – המודל הלינארי</h2>
+        </div>
+
+        <div class="key-points">
+            <div class="key-point">
+                <div class="kp-icon">1</div>
+                <div class="kp-text">
+                    <strong>הנוסחה:</strong> y = b + mx
+                    <br><span style="color:var(--orange);">b</span> = בסיס קבוע (חד-פעמי) &nbsp;|&nbsp; <span style="color:var(--green-dark);">m</span> = קצב שינוי (חוזר על עצמו)
+                </div>
+            </div>
+            <div class="key-point">
+                <div class="kp-icon">2</div>
+                <div class="kp-text">
+                    <strong>כיוון הגרף:</strong>
+                    <br>m חיובי = הגרף עולה &nbsp;|&nbsp; m שלילי = הגרף יורד &nbsp;|&nbsp; m = 0 = הגרף קבוע
+                </div>
+            </div>
+            <div class="key-point">
+                <div class="kp-icon">3</div>
+                <div class="kp-text">
+                    <strong>איך קוראים שאלה מילולית?</strong>
+                    <br>מוצאים את ה-b (מה קורה פעם אחת?) ואת ה-m (מה חוזר על עצמו?) ומציבים בנוסחה.
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-task">
+            <h3>✍️ מטלת סיכום אישית</h3>
+            <p>
+                חשבו על מצב אמיתי מהחיים שלכם שבו משהו עולה באופן קבוע (כסף, ציון, מרחק, כמות...).
+                <br>כתבו את הסיפור, זהו את ה-b ואת ה-m, וכתבו את המשוואה.
+            </p>
+            <textarea placeholder="כתבו כאן את מטלת הסיכום שלכם..."></textarea>
+        </div>
+    </div>
+</section>
+
+<script>
+    // ===== SECTION SWITCHING =====
+    function switchSection(sectionId) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // ===== PRESENTATION =====
+    let currentSlide = 0;
+    const totalSlides = 9;
+
+    function changeSlide(dir) {
+        const slides = document.querySelectorAll('.slide');
+        const current = slides[currentSlide];
+
+        if (dir === 1 && currentSlide < totalSlides - 1) {
+            current.classList.remove('active');
+            current.classList.add('exit-left');
+            currentSlide++;
+            slides[currentSlide].classList.remove('exit-left');
+            slides[currentSlide].classList.add('active');
+        } else if (dir === -1 && currentSlide > 0) {
+            current.classList.remove('active');
+            currentSlide--;
+            slides[currentSlide].classList.remove('exit-left');
+            slides[currentSlide].classList.add('active');
+        }
+
+        updateSlideNav();
+    }
+
+    function updateSlideNav() {
+        document.getElementById('prevBtn').disabled = currentSlide === 0;
+        document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+        document.getElementById('progressBar').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (document.getElementById('presentation').classList.contains('active')) {
+            if (e.key === 'ArrowLeft') changeSlide(1);
+            if (e.key === 'ArrowRight') changeSlide(-1);
+        }
+    });
+
+    // Touch/swipe
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+        if (!document.getElementById('presentation').classList.contains('active')) return;
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) changeSlide(-1);
+            else changeSlide(1);
+        }
+    });
+
+    // ===== QUIZ =====
+    let score = 0;
+    let answered = 0;
+
+    const feedbacks = {
+        1: { correct: 'נכון! b הוא הבסיס הקבוע – תשלום חד-פעמי.', wrong: 'לא נכון. b הוא הבסיס הקבוע – התשלום שקורה רק פעם אחת.' },
+        2: { correct: 'מעולה! b=150 (בסיס) ו-m=80 (לכל נוסע).', wrong: 'לא נכון. b=150 (בסיס קבוע) ו-m=80 (חוזר לכל נוסע), אז y = 150 + 80x.' },
+        3: { correct: 'נכון! 200 + 100×3 = 200 + 300 = 500 ש"ח.', wrong: 'לא נכון. נציב x=3: 200 + 100×3 = 200 + 300 = 500 ש"ח.' },
+        4: { correct: 'נכון! כשה-m שלילי, הערכים יורדים והגרף יורד.', wrong: 'לא נכון. כשה-m שלילי, הערכים קטנים והגרף יורד.' },
+        5: { correct: 'מעולה! 500 ש"ח היו בהתחלה (b), ו-75 ש"ח חוזרים כל שבוע (m).', wrong: 'לא נכון. 500 ש"ח זה מה שהיה בהתחלה (b), ו-75 ש"ח זה מה שמוסיפים כל שבוע (m).' },
+        6: { correct: 'נכון! y = 200 + 120×4 = 200 + 480 = 680 ש"ח.', wrong: 'לא נכון. y = 200 + 120×4 = 200 + 480 = 680 ש"ח.' }
+    };
+
+    function checkAnswer(qNum, btn, isCorrect) {
+        const question = document.getElementById(`q${qNum}`);
+        const feedback = document.getElementById(`fb${qNum}`);
+        const options = question.querySelectorAll('.q-option');
+
+        // Disable all options
+        options.forEach(opt => {
+            opt.classList.add('disabled');
+            opt.style.pointerEvents = 'none';
+        });
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            question.classList.add('answered-correct');
+            feedback.className = 'q-feedback show correct';
+            feedback.textContent = '✅ ' + feedbacks[qNum].correct;
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            question.classList.add('answered-wrong');
+            feedback.className = 'q-feedback show wrong';
+            feedback.textContent = '❌ ' + feedbacks[qNum].wrong;
+            // Highlight correct answer
+            options.forEach(opt => {
+                if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+            });
+        }
+
+        answered++;
+        document.getElementById('quizScore').textContent = score;
+
+        if (answered === 6) {
+            setTimeout(showResult, 800);
+        }
+    }
+
+    function showResult() {
+        const result = document.getElementById('quizResult');
+        const icon = document.getElementById('resultIcon');
+        const title = document.getElementById('resultTitle');
+        const scoreText = document.getElementById('resultScore');
+
+        result.classList.add('show');
+        scoreText.textContent = `ענית נכון על ${score} מתוך 6 שאלות`;
+
+        if (score === 6) {
+            icon.textContent = '🏆';
+            title.textContent = 'מושלם! כל הכבוד!';
+            title.style.color = '#2E7D32';
+        } else if (score >= 4) {
+            icon.textContent = '⭐';
+            title.textContent = 'כל הכבוד! עבודה טובה!';
+            title.style.color = '#1565C0';
+        } else {
+            icon.textContent = '💪';
+            title.textContent = 'כדאי לחזור על החומר';
+            title.style.color = '#E65100';
+        }
+    }
+
+    function resetQuiz() {
+        score = 0;
+        answered = 0;
+        document.getElementById('quizScore').textContent = '0';
+        document.getElementById('quizResult').classList.remove('show');
+
+        for (let i = 1; i <= 6; i++) {
+            const q = document.getElementById(`q${i}`);
+            q.classList.remove('answered-correct', 'answered-wrong');
+            const fb = document.getElementById(`fb${i}`);
+            fb.className = 'q-feedback';
+            fb.textContent = '';
+            q.querySelectorAll('.q-option').forEach(opt => {
+                opt.classList.remove('correct', 'wrong', 'disabled');
+                opt.style.pointerEvents = '';
+            });
+        }
+
+        document.querySelector('.quiz-container').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Init
+    updateSlideNav();
+</script>
+
+</body>
+</html>
